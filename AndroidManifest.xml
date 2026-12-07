@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.internetbugs.localainotif"
+    android:versionCode="31"
+    android:versionName="2.3.1">
+
+    <uses-sdk
+        android:minSdkVersion="34"
+        android:targetSdkVersion="36" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="com.xiaomi.aiservice.permission.AI_ABILITY" />
+
+    <queries>
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.xiaomi.aiservice" />
+    </queries>
+
+    <application
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:description="@string/description"
+        android:theme="@android:style/Theme.DeviceDefault.Light"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:extractNativeLibs="true">
+
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.INFO" />
+                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name=".MainActivityLauncher"
+            android:targetActivity=".MainActivity"
+            android:label="@string/app_name"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".SummarySettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ModelDownloadActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="io.github.internetbugs.localainotif.AppRulesActivity"
+            android:exported="false" />
+
+        <activity
+            android:name="io.github.internetbugs.localainotif.RecentNotificationsActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".ModelDownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".ModelKeepAliveService"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE"
+            android:process=":inference" />
+
+        <service
+            android:name=".ReduceInterruptionsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_reduce_interruptions"
+            android:label="减少干扰"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name=".InferenceProvider"
+            android:authorities="io.github.internetbugs.localainotif.provider"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            android:multiprocess="false"
+            android:process=":inference">
+            <grant-uri-permission android:path="/_mimo_visibility" />
+        </provider>
+
+        <provider
+            android:name=".LogShareProvider"
+            android:authorities="io.github.internetbugs.localainotif.logprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

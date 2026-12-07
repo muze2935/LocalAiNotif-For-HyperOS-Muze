@@ -1,0 +1,44 @@
+# Build outputs & release artifacts
+build/
+dist/
+dist_backup*/
+*.apk
+*.idsig
+*.dex
+*.class
+*.ap_
+
+# Local debug screenshots & temporary dumps
+com_stub_rendered.java
+fold_*.png
+shade*.png
+*.log
+*.tmp
+*_ui.xml
+vp.xml
+tools/adbw.sh
+
+# Signing keys (never commit)
+signing/
+*.keystore
+*.jks
+*.p12
+*.pk8
+*.pem
+
+# IDE & OS metadata
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+local.properties
+__pycache__/
+*.pyc
+
+# 编译输出目录（javac -d 产物，不入库）
+out/
+out_*/
+out_final/
+out_classify/
+out_fidelity/

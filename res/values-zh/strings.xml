@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">端侧AI通知总结 For HyperOS</string>
+    <string name="description">本地端大模型驱动的 HyperOS 智能通知模块</string>
+</resources>
