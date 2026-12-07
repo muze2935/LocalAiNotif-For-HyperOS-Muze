@@ -4,12 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      release:
-        description: '同时发布到 GitHub Release（用 versionName 作为 tag）'
-        required: true
-        type: boolean
-        default: false
 
 jobs:
   build:
@@ -28,7 +22,6 @@ jobs:
 
       - name: Install SDK components
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMGR" --licenses >/dev/null
           "$SDKMGR" --install "build-tools;36.0.0" "platforms;android-36"
@@ -58,8 +51,7 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
 
-      - name: Publish to Release
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.release == 'true'
+      - name: Publish to Release (every build)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -67,5 +59,6 @@ jobs:
           TAG="v${VERSION}"
           echo "Publishing ${TAG}"
           gh release view "$TAG" >/dev/null 2>&1 || \
-            gh release create "$TAG" --title "$TAG" --notes "自动构建 $TAG（含通知标记、应用规则、摘要保真、分类边界修复）"
+            gh release create "$TAG" --title "$TAG" \
+              --notes "自动构建（含通知标记、应用规则、摘要准确优先、分类边界修复）。每次 push 自动更新。"
           gh release upload "$TAG" dist/*.apk --clobber
