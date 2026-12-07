@@ -457,8 +457,7 @@ public final class InferenceProvider extends ContentProvider {
         for (Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
             String key = e.getKey();
             if (key == null) continue;
-            if (key.startsWith(Config.KEY_RULES_IMPORTANT_PREFIX)
-                    || key.startsWith(Config.KEY_RULES_NOISE_PREFIX)) {
+            if (key.startsWith("rule_")) {
                 Object v = e.getValue();
                 if (v instanceof String) {
                     out.putString(key, (String) v);
@@ -627,8 +626,7 @@ public final class InferenceProvider extends ContentProvider {
         // ACTION_CONFIG_CHANGED broadcast that system_server depends on.
         for (String key : input.keySet()) {
             if (key == null) continue;
-            if (key.startsWith(Config.KEY_RULES_IMPORTANT_PREFIX)
-                    || key.startsWith(Config.KEY_RULES_NOISE_PREFIX)) {
+            if (key.startsWith("rule_")) {
                 editor.putString(key, input.getString(key));
                 changed = true;
                 notifySystem = true;
