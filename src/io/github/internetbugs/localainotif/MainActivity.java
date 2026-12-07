@@ -710,27 +710,14 @@ public final class MainActivity extends Activity implements ModelDownloadManager
                 this,
                 mPalette,
                 "通知标记",
-                "看到判错的通知点一下，AI 自动提炼这类通知的关键词。",
+                "看到判错的通知点一下，AI 自动提炼关键词；提炼出的词在标记页里管理。",
                 "标记",
                 false,
                 true,
-                false);
+                true);
         markingRow.row.setOnClickListener(v ->
                 startActivity(new Intent(this, RecentNotificationsActivity.class)));
         card.addView(markingRow.row);
-        card.addView(HyperSettingsUi.createInsetDivider(this, mPalette));
-
-        HyperSettingsUi.NavRowParts rulesRow = HyperSettingsUi.createNavRow(
-                this,
-                mPalette,
-                "关键词规则",
-                "查看、编辑或清空已提炼的全局关键词。",
-                "管理",
-                false,
-                false,
-                true);
-        rulesRow.row.setOnClickListener(v -> openAppRules(null));
-        card.addView(rulesRow.row);
         return card;
     }
 
