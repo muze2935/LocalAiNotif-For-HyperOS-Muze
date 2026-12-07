@@ -31,6 +31,9 @@ public final class Config {
     public static final boolean DEFAULT_PROMOTION_FILTER = false;
     public static final String KEY_RULES_IMPORTANT_PREFIX = "rule_important_";
     public static final String KEY_RULES_NOISE_PREFIX = "rule_noise_";
+    /** 全局关键词规则（不区分应用），命中任一关键词即覆盖 AI 分类。 */
+    public static final String KEY_RULES_GLOBAL_IMPORTANT = "rule_global_important";
+    public static final String KEY_RULES_GLOBAL_NOISE = "rule_global_noise";
     static final String ACTION_PROMOTION_SETTINGS = "io.github.internetbugs.localainotif.PROMOTION_SETTINGS";
     public static final String KEY_REDUCE_ENABLED = "reduce_interruptions_enabled";
     public static final boolean DEFAULT_REDUCE_ENABLED = false;
@@ -125,7 +128,7 @@ public final class Config {
     static final String ACTION_HOOK_STATE_CHANGED = "io.github.internetbugs.localainotif.HOOK_STATE_CHANGED";
     static final String ACTION_ENGINE_STATE_CHANGED = "io.github.internetbugs.localainotif.ENGINE_STATE_CHANGED";
 
-    public static final int DEFAULT_MIN_LENGTH = 15;
+    public static final int DEFAULT_MIN_LENGTH = 40;
 
     static String sanitizeGlowStyle(String raw) {
         return GLOW_STYLE_NEBULA.equals(raw) ? GLOW_STYLE_NEBULA : GLOW_STYLE_XIAOAI;

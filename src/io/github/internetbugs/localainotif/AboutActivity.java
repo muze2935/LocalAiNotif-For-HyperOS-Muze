@@ -59,7 +59,8 @@ public final class AboutActivity extends Activity {
     private static final String REPO_URL = ReleaseUpdate.REPO_URL;
     private static final String RELEASES_URL = REPO_URL + "/releases";
     private static final String LICENSE_URL = REPO_URL + "/blob/main/LICENSE";
-    private static final String DEVELOPER_NAME = "酥鱼 (InternetBugs)";
+    private static final String DEVELOPER_NAME = "Muze (muze2935)";
+    private static final String UPSTREAM_AUTHOR = "酥鱼 (InternetBugs)";
     private static final long HOOK_PROBE_TIMEOUT_MS = 750L;
     private static final int REQUEST_CODE_SAVE_LOG_AS = 1042;
     private static final String STATE_PENDING_LOG_PATH = "state_pending_log_path";
@@ -266,6 +267,12 @@ public final class AboutActivity extends Activity {
         projectCard.addView(devRow.row);
         projectCard.addView(HyperSettingsUi.createInsetDivider(this, mPalette));
 
+        HyperSettingsUi.NavRowParts upstreamRow = HyperSettingsUi.createNavRow(
+                this, mPalette, "原作者", null, UPSTREAM_AUTHOR, false, true, false);
+        makeStaticInfoRow(upstreamRow);
+        projectCard.addView(upstreamRow.row);
+        projectCard.addView(HyperSettingsUi.createInsetDivider(this, mPalette));
+
         HyperSettingsUi.NavRowParts licenseRow = HyperSettingsUi.createNavRow(
                 this, mPalette, "开源协议", null, "GPL-3.0", false, false, false);
         licenseRow.row.setOnClickListener(v -> showLicenseBottomSheet());
@@ -274,7 +281,7 @@ public final class AboutActivity extends Activity {
 
         HyperSettingsUi.NavRowParts repoRow = HyperSettingsUi.createNavRow(
                 this, mPalette, "GitHub 仓库", null, null, false, false, false);
-        HyperSettingsUi.setWrappingPathValue(this, repoRow, "InternetBugs/LocalAiNotif-For-HyperOS");
+        HyperSettingsUi.setWrappingPathValue(this, repoRow, "muze2935/LocalAiNotif-For-HyperOS-Muze");
         repoRow.row.setOnClickListener(v -> openExternalUrl(REPO_URL));
         projectCard.addView(repoRow.row);
         projectCard.addView(HyperSettingsUi.createInsetDivider(this, mPalette));

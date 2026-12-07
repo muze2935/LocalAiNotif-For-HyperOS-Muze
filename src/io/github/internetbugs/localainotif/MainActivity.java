@@ -710,7 +710,7 @@ public final class MainActivity extends Activity implements ModelDownloadManager
                 this,
                 mPalette,
                 "通知标记",
-                "从最近通知点选重要或不重要，AI 自动提炼该类通知关键词。",
+                "看到判错的通知点一下，AI 自动提炼这类通知的关键词。",
                 "标记",
                 false,
                 true,
@@ -720,42 +720,17 @@ public final class MainActivity extends Activity implements ModelDownloadManager
         card.addView(markingRow.row);
         card.addView(HyperSettingsUi.createInsetDivider(this, mPalette));
 
-        List<String> packages = collectRulePackages();
-        if (packages.isEmpty()) {
-            HyperSettingsUi.NavRowParts row = HyperSettingsUi.createNavRow(
-                    this,
-                    mPalette,
-                    "配置应用关键词规则",
-                    "为特定应用设置「重要」或「不重要」关键词，覆盖 AI 分类结果。",
-                    "配置",
-                    false,
-                    false,
-                    true);
-            row.row.setOnClickListener(v -> openAppRules(null));
-            card.addView(row.row);
-            return card;
-        }
-
-        for (int i = 0; i < packages.size(); i++) {
-            String pkg = packages.get(i);
-            String label = resolveAppLabel(pkg);
-            int count = countRuleKeywords(pkg);
-            HyperSettingsUi.NavRowParts row = HyperSettingsUi.createNavRow(
-                    this,
-                    mPalette,
-                    label,
-                    count > 0 ? "已配置 " + count + " 个关键词" : "点击配置关键词",
-                    "编辑",
-                    false,
-                    false,
-                    i == packages.size() - 1);
-            final String target = pkg;
-            row.row.setOnClickListener(v -> openAppRules(target));
-            card.addView(row.row);
-            if (i < packages.size() - 1) {
-                card.addView(HyperSettingsUi.createInsetDivider(this, mPalette));
-            }
-        }
+        HyperSettingsUi.NavRowParts rulesRow = HyperSettingsUi.createNavRow(
+                this,
+                mPalette,
+                "关键词规则",
+                "查看、编辑或清空已提炼的全局关键词。",
+                "管理",
+                false,
+                false,
+                true);
+        rulesRow.row.setOnClickListener(v -> openAppRules(null));
+        card.addView(rulesRow.row);
         return card;
     }
 

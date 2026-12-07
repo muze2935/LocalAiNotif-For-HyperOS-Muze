@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="com.xiaomi.aiservice.permission.AI_ABILITY" />
+    <!-- 通知管理工具需读取各应用名称（应用规则/通知标记显示应用名而非包名） -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <queries>
         <package android:name="com.android.systemui" />

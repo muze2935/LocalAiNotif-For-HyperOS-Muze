@@ -431,6 +431,8 @@ final class NotificationSummaries {
         Set<String> activeKeys = new HashSet<>();
         Set<String> awaitingGroups = new HashSet<>();
         int minimum = settings.getInt(Config.KEY_MIN_LENGTH, Config.DEFAULT_MIN_LENGTH);
+        // "不限制"(<=0) 时启用智能默认阈值：组总字数太少就不生成摘要（直接列出原文各条），避免短对话被压缩失真
+        if (minimum <= 0) minimum = Config.DEFAULT_MIN_LENGTH;
         boolean enabled = settings.getBoolean(Config.KEY_GROUP_SUMMARY, true);
         boolean classifyEnabled = isClassifyEnabled(settings);
         List<Entry> pending = new ArrayList<>();
@@ -1187,8 +1189,17 @@ final class NotificationSummaries {
         String importantRaw = settings != null
                 ? settings.getString(Config.KEY_RULES_IMPORTANT_PREFIX + packageName, "")
                 : "";
-        boolean noise = matchesKeyword(lowerHaystack, noiseRaw);
-        boolean important = matchesKeyword(lowerHaystack, importantRaw);
+        // 全局关键词（不区分应用）：与每应用规则叠加，命中任一即触发
+        String globalNoise = settings != null
+                ? settings.getString(Config.KEY_RULES_GLOBAL_NOISE, "")
+                : "";
+        String globalImportant = settings != null
+                ? settings.getString(Config.KEY_RULES_GLOBAL_IMPORTANT, "")
+                : "";
+        boolean noise = matchesKeyword(lowerHaystack, noiseRaw)
+                || matchesKeyword(lowerHaystack, globalNoise);
+        boolean important = matchesKeyword(lowerHaystack, importantRaw)
+                || matchesKeyword(lowerHaystack, globalImportant);
         // (important, promotion) 是互斥三分类:important→(true,false)、normal→(false,false)、
         // noise→(false,true)。规则命中时把结果整体钉到对应分类并清除冲突 flag,
         // 避免出现 (true,true) 非法状态(通知同时被标记「重要」和「收进推广」)。

@@ -59,7 +59,7 @@ public final class AppRulesActivity extends Activity {
     }
 
     private String resolveAppLabel() {
-        if (mPackageName.isEmpty()) return "未知应用";
+        if (mPackageName.isEmpty()) return "全部应用";
         try {
             PackageManager pm = getPackageManager();
             CharSequence label = pm.getApplicationLabel(pm.getApplicationInfo(mPackageName, 0));
@@ -71,11 +71,12 @@ public final class AppRulesActivity extends Activity {
 
     private View buildContentView() {
         HyperSettingsUi.PageShell shell = HyperSettingsUi.buildPageShell(
-                this, mPalette, "应用规则", true);
+                this, mPalette, mPackageName.isEmpty() ? "关键词规则" : "应用规则", true);
         LinearLayout content = shell.content;
 
         // 应用名卡片
-        content.addView(HyperSettingsUi.createSmallTitle(this, mPalette, "应用", 4));
+        content.addView(HyperSettingsUi.createSmallTitle(
+                this, mPalette, mPackageName.isEmpty() ? "范围" : "应用", 4));
         LinearLayout appCard = HyperSettingsUi.createGroupCard(this, mPalette, 0);
         TextView appName = new TextView(this);
         appName.setText(resolveAppLabel());
@@ -91,7 +92,7 @@ public final class AppRulesActivity extends Activity {
         appCard.addView(appName);
 
         TextView appPackage = new TextView(this);
-        appPackage.setText(mPackageName.isEmpty() ? "未指定包名" : mPackageName);
+        appPackage.setText(mPackageName.isEmpty() ? "对全部应用的通知生效" : mPackageName);
         appPackage.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
         appPackage.setTypeface(HyperSettingsUi.typeface(400));
         appPackage.setTextColor(mPalette.textTertiary);
@@ -171,10 +172,8 @@ public final class AppRulesActivity extends Activity {
             Bundle finalResult = result;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || finalResult == null) return;
-                String important = finalResult.getString(
-                        Config.KEY_RULES_IMPORTANT_PREFIX + mPackageName, "");
-                String noise = finalResult.getString(
-                        Config.KEY_RULES_NOISE_PREFIX + mPackageName, "");
+                String important = finalResult.getString(importantKey(), "");
+                String noise = finalResult.getString(noiseKey(), "");
                 if (mImportantEdit != null) mImportantEdit.setText(important);
                 if (mNoiseEdit != null) mNoiseEdit.setText(noise);
             });
@@ -189,8 +188,8 @@ public final class AppRulesActivity extends Activity {
         mSaveButton.setEnabled(false);
 
         Bundle delta = new Bundle();
-        delta.putString(Config.KEY_RULES_IMPORTANT_PREFIX + mPackageName, important);
-        delta.putString(Config.KEY_RULES_NOISE_PREFIX + mPackageName, noise);
+        delta.putString(importantKey(), important);
+        delta.putString(noiseKey(), noise);
 
         HyperSettingsUi.saveConfigAsync(
                 this, null, "LocalAiNotif-rules-save", delta,
@@ -202,6 +201,18 @@ public final class AppRulesActivity extends Activity {
                     Toast.makeText(this, "保存失败，请重试", Toast.LENGTH_SHORT).show();
                 },
                 "无法保存规则");
+    }
+
+    private String importantKey() {
+        return mPackageName.isEmpty()
+                ? Config.KEY_RULES_GLOBAL_IMPORTANT
+                : Config.KEY_RULES_IMPORTANT_PREFIX + mPackageName;
+    }
+
+    private String noiseKey() {
+        return mPackageName.isEmpty()
+                ? Config.KEY_RULES_GLOBAL_NOISE
+                : Config.KEY_RULES_NOISE_PREFIX + mPackageName;
     }
 
     /** 按行整理：逐行 trim、去空行，以 "\n" 拼接（与规则覆盖引擎 split("\\r?\\n") 对齐）。 */
