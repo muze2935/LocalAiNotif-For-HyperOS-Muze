@@ -12,7 +12,7 @@ final class NotificationRecap {
     static final String MIN_LENGTH = "min_length";
     static final String EXTRA = "localai.notification_recap";
     static final String EXTRA_IN_FLIGHT = "localai.notification_recap_in_flight";
-    static final String LABEL = "AI 概括";
+    static final String LABEL = "";
     static final int MAX_INPUT_LENGTH = 2400;
 
     private NotificationRecap() {}

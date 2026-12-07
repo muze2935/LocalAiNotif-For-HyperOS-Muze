@@ -30,7 +30,7 @@ import java.util.function.Consumer;
  * and Settings previews ({@link HyperSettingsUi}).
  */
 final class NebulaSummaryVisuals {
-    static final String LABEL = "AI 摘要";
+    static final String LABEL = "";
     static final String RECAP_LABEL = NotificationRecap.LABEL;
 
     // --- Nebula Aurora (cool) stops ---
@@ -687,6 +687,9 @@ final class NebulaSummaryVisuals {
         public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
             ensureMetrics(paint);
             float gapAfterSparkle = gapAfterSparkleDp * density;
+            if (label.isEmpty()) {
+                return Math.round(cachedSparkleW + gapAfterSparkle);
+            }
             float gapBeforeHairline = 4.8f * density;
             float hairlineW = Math.max(1f, 0.80f * density);
             float gapAfterHairline = 5.0f * density;
@@ -714,6 +717,7 @@ final class NebulaSummaryVisuals {
                         alphaScale, sparkleBloom, sparkleShader, fillPaint, sparklePath);
             }
 
+            if (label.isEmpty()) return;
             float gapAfterSparkle = gapAfterSparkleDp * density;
             float labelX = x + cachedSparkleW + gapAfterSparkle;
             float labelBaseline = opticalMidY - (labelPaint.ascent() + labelPaint.descent()) * 0.5f;
