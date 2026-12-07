@@ -128,7 +128,7 @@ public final class Config {
     static final String ACTION_HOOK_STATE_CHANGED = "io.github.internetbugs.localainotif.HOOK_STATE_CHANGED";
     static final String ACTION_ENGINE_STATE_CHANGED = "io.github.internetbugs.localainotif.ENGINE_STATE_CHANGED";
 
-    public static final int DEFAULT_MIN_LENGTH = 40;
+    public static final int DEFAULT_MIN_LENGTH = 30;
 
     static String sanitizeGlowStyle(String raw) {
         return GLOW_STYLE_NEBULA.equals(raw) ? GLOW_STYLE_NEBULA : GLOW_STYLE_XIAOAI;

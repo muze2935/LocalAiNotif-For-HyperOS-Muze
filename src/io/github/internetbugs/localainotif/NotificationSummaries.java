@@ -494,11 +494,17 @@ final class NotificationSummaries {
                 boolean eligible = enabled && modelReady && summary != null && children.size() >= 2
                         && !awaitingGroups.contains(group.getKey());
                 int total = 0;
+                String conversation = null;
+                boolean multiConversation = false;
                 for (Entry child : children) {
                     eligible &= priorityGroup ? child.priority
                             : child.eligible && !child.text.isEmpty();
                     total += child.text.trim().length();
+                    if (conversation == null) conversation = child.conversationKey;
+                    else if (!conversation.equals(child.conversationKey)) multiConversation = true;
                 }
+                // 同一组混了不同人/群的消息时不做融合摘要，直接显示原文各条，避免不同人的内容被揉在一起
+                eligible &= !multiConversation;
                 eligible &= priorityGroup || total > minimum;
                 if (eligible) {
                     String id = priorityGroup ? priorityBatchId(summary.sbn) : "g:" + group.getKey();
@@ -1409,6 +1415,7 @@ final class NotificationSummaries {
         final String channelId;
         final long when;
         String groupKey;
+        String conversationKey;
         int flags;
         boolean visible, priority, prioritySummary, priorityGrouped, promotion;
         String fingerprint;
@@ -1428,6 +1435,7 @@ final class NotificationSummaries {
         void captureGrouping(boolean visible) {
             this.visible = visible;
             groupKey = sbn.getGroupKey();
+            conversationKey = extractConversationKey(sbn);
             flags = sbn.getNotification().flags;
             priority = PriorityNotification.isMarked(sbn);
             prioritySummary = PriorityNotification.isGroupSummary(sbn);
@@ -1440,6 +1448,23 @@ final class NotificationSummaries {
             if (fingerprint == null) fingerprint = GroupSummaryData.itemFingerprint(sbn.getKey(), title, text);
             classificationToken = sbn.getKey() + ":" + fingerprint;
         }
+    }
+
+    /**
+     * 提取通知的聊天会话标识（用于把同一 App 不同人/群的消息分开摘要）。
+     * 优先 conversation shortcutId（最稳定），退回 MessagingStyle 会话标题；都没有则返回空（保持原分组）。
+     */
+    private static String extractConversationKey(StatusBarNotification sbn) {
+        try {
+            Notification n = sbn.getNotification();
+            String shortcut = n.getShortcutId();
+            if (shortcut != null && !shortcut.isEmpty()) return shortcut;
+            if (n.extras != null) {
+                CharSequence title = n.extras.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE);
+                if (title != null && title.length() > 0) return title.toString();
+            }
+        } catch (Throwable ignored) {}
+        return "";
     }
 
     private final class Batch {
