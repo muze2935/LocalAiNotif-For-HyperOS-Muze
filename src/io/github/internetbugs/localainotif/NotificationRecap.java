@@ -22,8 +22,19 @@ final class NotificationRecap {
         if (extras == null) return "";
         Bundle[] messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES, Bundle.class);
         if (messages != null && messages.length > 0) {
-            Bundle latest = messages[messages.length - 1];
-            return latest == null ? "" : asText(latest.getCharSequence("text"));
+            // 聊天通知（MessagingStyle）：拼接该会话的所有消息（发送者: 内容），
+            // 供按会话整体概括——这样每个会话的通知各自显示自己这段对话的摘要。
+            StringBuilder sb = new StringBuilder();
+            for (Bundle message : messages) {
+                if (message == null) continue;
+                String sender = asText(message.getCharSequence("sender"));
+                String text = asText(message.getCharSequence("text"));
+                if (text.isEmpty()) continue;
+                if (sb.length() > 0) sb.append('\n');
+                if (!sender.isEmpty()) sb.append(sender).append(": ");
+                sb.append(text);
+            }
+            if (sb.length() > 0) return sb.toString();
         }
         String bigText = asText(extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
         return bigText.isEmpty() ? asText(extras.getCharSequence(Notification.EXTRA_TEXT)) : bigText;
