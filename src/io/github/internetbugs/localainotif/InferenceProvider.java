@@ -1500,24 +1500,33 @@ public final class InferenceProvider extends ContentProvider {
 
     /** Derives user-independent keywords for the rule selected in the recent-notification UI. */
     private Bundle deriveRule(Bundle input) {
-        if (input == null) return error("no input");
+        if (input == null) {
+            return deriveRuleError("no input", "未收到通知内容，请重新选择一条通知");
+        }
         String packageName = safe(input.getString("package"));
         String title = safe(input.getString("title"));
         String body = safe(input.getString("body"));
-        if (title.isEmpty() && body.isEmpty()) return error("no notification text");
         boolean important = input.getBoolean("important", false);
+        DiagnosticLog.i(TAG, "derive_rule entry package=" + packageName + " important=" + important);
+        if (title.isEmpty() && body.isEmpty()) {
+            return deriveRuleError("no notification text", "通知标题和正文为空，无法提炼关键词");
+        }
         String backend = readInferenceEngine();
         String requestId = requestBase(input) + "-derive-rule";
         GenerationBudget budget = new GenerationBudget();
         beginInference();
         try {
             Bundle restarting = restartingIfWedged("derive_rule_entry");
-            if (restarting != null) return restarting;
+            if (restarting != null) return deriveRuleRestarting("entry", restarting);
+            DiagnosticLog.i(TAG, "derive_rule before_load package=" + packageName);
             TextGenerator generator = generatorFor(
                     backend, requestId, MIMO_CLASSIFY_TEMPERATURE, budget);
+            DiagnosticLog.i(TAG, "derive_rule after_load generator_null=" + (generator == null));
             restarting = restartingIfWedged("derive_rule_load");
-            if (restarting != null) return restarting;
-            if (generator == null) return error("model unavailable");
+            if (restarting != null) return deriveRuleRestarting("load", restarting);
+            if (generator == null) {
+                return deriveRuleError("model unavailable", "模型未加载完成，请先在设置里预热模型或稍后重试");
+            }
             String user = "<notif>"
                     + "\n包名:" + untag(LlmEngine.clip(packageName, 128))
                     + "\n标题:" + untag(LlmEngine.clip(title, 120))
@@ -1528,16 +1537,21 @@ public final class InferenceProvider extends ContentProvider {
                     + "不要只适用于当前这一条。例如「芝麻粒提醒」提炼为{\"keywords\":[\"芝麻粒\"]}。"
                     + NO_THINK;
             String raw;
+            DiagnosticLog.i(TAG, "derive_rule before_gen package=" + packageName);
             try {
                 raw = generator.generate(DERIVE_RULE_SYSTEM_PROMPT, user, 96);
             } catch (Throwable t) {
-                Log.e(TAG, "Rule keyword generation failed", t);
-                return error("generation failed");
+                DiagnosticLog.w(TAG, "derive_rule generate exception", t);
+                return deriveRuleError("generation failed", "模型生成关键词失败，请稍后重试");
             }
+            DiagnosticLog.i(TAG, "derive_rule after_gen raw_length=" + (raw == null ? -1 : raw.length()));
             restarting = restartingIfWedged("derive_rule_gen");
-            if (restarting != null) return restarting;
+            if (restarting != null) return deriveRuleRestarting("gen", restarting);
             ArrayList<String> keywords = parseDerivedKeywords(raw);
-            if (keywords.isEmpty()) return error("invalid keywords");
+            DiagnosticLog.i(TAG, "derive_rule keywords count=" + keywords.size());
+            if (keywords.isEmpty()) {
+                return deriveRuleError("invalid keywords", "模型未返回有效关键词，请重试或换一条通知");
+            }
             Bundle out = new Bundle();
             out.putString(OUT_STATUS, STATUS_OK);
             out.putStringArrayList("keywords", keywords);
@@ -1545,6 +1559,20 @@ public final class InferenceProvider extends ContentProvider {
         } finally {
             endInference();
         }
+    }
+
+    private static Bundle deriveRuleError(String reason, String message) {
+        DiagnosticLog.w(TAG, "derive_rule error reason=" + reason + " message=" + message);
+        Bundle out = error(reason);
+        out.putString("message", message);
+        return out;
+    }
+
+    private static Bundle deriveRuleRestarting(String stage, Bundle out) {
+        String message = "模型引擎正在恢复，请稍后重试";
+        DiagnosticLog.w(TAG, "derive_rule error stage=" + stage + " engine_restarting message=" + message);
+        out.putString("message", message);
+        return out;
     }
 
     /** Parses complete JSON first, then salvages closed strings from a truncated keywords array. */

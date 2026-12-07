@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 import javax.net.ssl.HttpsURLConnection;
 
 final class ReleaseUpdate {
-    private static final String REPOSITORY = "InternetBugs/LocalAiNotif-For-HyperOS";
+    private static final String REPOSITORY = "muze2935/LocalAiNotif-For-HyperOS-Muze";
     static final String REPO_URL = "https://github.com/" + REPOSITORY;
     private static final String LATEST_URL = "https://api.github.com/repos/" + REPOSITORY + "/releases/latest";
     private static final Pattern VERSION = Pattern.compile("v?(\\d+)\\.(\\d+)\\.(\\d+)");
