@@ -26,6 +26,14 @@ jobs:
           yes | "$SDKMGR" --licenses >/dev/null
           "$SDKMGR" --install "build-tools;36.0.0" "platforms;android-36"
 
+      - name: Bump version (auto-increment per build)
+        run: |
+          BUILD_NUM="${{ github.run_number }}"
+          NEW_VERSION_NAME="2.3.${BUILD_NUM}"
+          sed -i "s/android:versionCode=\"[^\"]*\"/android:versionCode=\"${BUILD_NUM}\"/" AndroidManifest.xml
+          sed -i "s/android:versionName=\"[^\"]*\"/android:versionName=\"${NEW_VERSION_NAME}\"/" AndroidManifest.xml
+          echo "versionCode=${BUILD_NUM}, versionName=${NEW_VERSION_NAME}"
+
       - name: Prepare signing config
         run: |
           mkdir -p signing
